@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BatteryFlow | FPGA Tabanlı Akıllı Filo Şarj ve Güvenlik Sistemi</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --primary: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.6; }
+        .container { max-width: 1150px; margin: 0 auto; padding: 0 20px; }
+        
+        header { padding: 25px 0; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.6rem; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+        .logo span { color: var(--text); }
+        .badge { background: rgba(16, 185, 129, 0.15); color: var(--primary); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+        .hero { padding: 60px 0 40px; text-align: center; }
+        .hero h1 { font-size: 2.5rem; margin-bottom: 16px; line-height: 1.2; }
+        .hero p { color: var(--muted); font-size: 1.1rem; max-width: 750px; margin: 0 auto 30px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-top: 30px; }
+        .stat-card { background: var(--card); padding: 22px; border-radius: 12px; border: 1px solid #334155; }
+        .stat-card h3 { font-size: 2rem; color: var(--primary); margin-bottom: 5px; }
+        .stat-card p { color: var(--muted); font-size: 0.9rem; }
+
+        .dashboard-section { margin: 50px 0; background: var(--card); border-radius: 16px; padding: 30px; border: 1px solid #334155; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+        .dash-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid #334155; }
+        .dash-title h2 { font-size: 1.4rem; }
+        .dash-title span { color: var(--muted); font-size: 0.9rem; }
+        .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+        button { padding: 10px 16px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 0.9rem; }
+        .btn-opt { background: var(--primary); color: #064e3b; }
+        .btn-opt:hover { background: #34d399; }
+        .btn-fault { background: var(--danger); color: white; }
+        .btn-fault:hover { background: #f87171; }
+        .btn-reset { background: #334155; color: var(--text); }
+        .btn-reset:hover { background: #475569; }
+
+        .alert-banner { display: none; background: rgba(239, 68, 68, 0.2); border: 1px solid var(--danger); color: #fca5a5; padding: 14px 20px; border-radius: 8px; margin-bottom: 20px; font-weight: 600; }
+
+        .stations-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+        .station { background: #0f172a; padding: 18px; border-radius: 10px; border: 1px solid #334155; }
+        .station-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .st-name { font-weight: 700; font-size: 1.05rem; }
+        .st-status { font-size: 0.78rem; padding: 3px 10px; border-radius: 12px; font-weight: 700; }
+        .status-charging { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .status-idle { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .status-scheduled { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .status-cutoff { background: rgba(239, 68, 68, 0.25); color: #f87171; }
+        
+        .metric-row { display: flex; justify-content: space-between; font-size: 0.9rem; margin: 6px 0; color: var(--muted); }
+        .metric-row strong { color: var(--text); }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; margin: 50px 0; }
+        .info-box { background: var(--card); padding: 28px; border-radius: 14px; border: 1px solid #334155; }
+        .info-box h3 { margin-bottom: 14px; color: var(--primary); font-size: 1.25rem; }
+        .info-box ul { padding-left: 20px; color: var(--muted); }
+        .info-box li { margin-bottom: 10px; }
+        .info-box li strong { color: var(--text); }
+
+        footer { text-align: center; padding: 30px 0; border-top: 1px solid #334155; color: var(--muted); font-size: 0.9rem; margin-top: 40px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="logo">Battery<span>Flow</span></div>
+        <div class="badge">FPGA Edge Architecture • Retrofit MVP</div>
+    </header>
+
+    <section class="hero">
+        <h1>Endüstriyel Filolar İçin Müdahalesiz Şarj Optimizasyonu ve Donanımsal Güvenlik</h1>
+        <p>Mevcut forklift ve AGV şarj istasyonlarını değiştirmeden, batarya BMS yazılımlarına girmeden; dışarıdan bağlanan sensörler ve FPGA uç birimiyle enerji maliyetlerini düşüren akıllı karar destek sistemi.</p>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>%35.7</h3>
+                <p>Puant Saat Yük Dengeleme ile Elektrik Faturası Tasarrufu</p>
+            </div>
+            <div class="stat-card">
+                <h3>&lt; 10 µs</h3>
+                <p>FPGA Donanımsal Aşırı Akım / Isı Kesme Tepki Süresi</p>
+            </div>
+            <div class="stat-card">
+                <h3>0 TL</h3>
+                <p>Mevcut Şarj İstasyonu Değişim Maliyeti (Tak-Çalıştır)</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <div class="dash-header">
+            <div class="dash-title">
+                <h2>Canlı Depo Şarj Kontrol Paneli (Simülasyon Demosu)</h2>
+                <span>50 Forkliftlik Lojistik Merkezi • Tarife Dilimi: <strong id="tariff-label" style="color:#fbbf24;">18:30 (PUANT SAAT - 5.90 TL/kWh)</strong></span>
+            </div>
+            <div class="controls">
+                <button class="btn-opt" onclick="runOptimization()">Puant Optimizasyonunu Başlat</button>
+                <button class="btn-fault" onclick="simulateThermalFault()">Termal Anomali Simüle Et (İstasyon #3)</button>
+                <button class="btn-reset" onclick="resetDemo()">Sıfırla</button>
+            </div>
+        </div>
+
+        <div id="alert-box" class="alert-banner">
+            FPGA DONANIM KESMESİ TETİKLENDİ (4 Clock Cycle Doğrulamalı): İstasyon #3'te sıcaklık eşiği (58°C) aşıldı. Kontaktör donanımsal olarak açıldı ve yangın riski önlendi.
+        </div>
+
+        <div class="stations-grid" id="stations-container"></div>
+    </section>
+
+    <section class="grid-2">
+        <div class="info-box">
+            <h3>Neden FPGA Tabanlı Uç Birim?</h3>
+            <ul>
+                <li><strong>Deterministik İSG Koruması:</strong> İşletim sistemi gecikmesi olmadan, sensör gürültülerini filtreleyip aşırı ısınma veya ark durumunda şarj hattını mikrosaniyeler içinde keser.</li>
+                <li><strong>Çok Kanallı Paralel Okuma:</strong> Tek bir FPGA kartı, depodaki 16 farklı şarj istasyonunun akım, gerilim ve sıcaklık verilerini paralel olarak işler.</li>
+                <li><strong>Harmonik ve Evre Analizi:</strong> Şebekeden çekilen akım dalga formunu analiz ederek bataryanın CC/CV şarj evrelerini dışarıdan tespit eder.</li>
+            </ul>
+        </div>
+        <div class="info-box">
+            <h3>Pazardaki Rakiplerden Farkımız</h3>
+            <ul>
+                <li><strong>Sıfır Altyapı Değişimi (Retrofit):</strong> Mevcut eski tip redresörlü şarj cihazlarını değiştirmeden kablo dışından kelepçeli sensörlerle bağlanır.</li>
+                <li><strong>BMS Bağımsızlığı:</strong> Araçların kapalı devre batarya yönetim sistemlerine müdahale etmediği için üretici garantilerini bozmaz.</li>
+                <li><strong>Yerel Tarife Uyumu:</strong> Üç zamanlı sanayi elektrik tarifelerindeki puant saat maliyetlerini önlemeye yönelik algoritmalarla çalışır.</li>
+            </ul>
+        </div>
+    </section>
+
+    <footer>
+        BatteryFlow Girişim Ekibi • Endüstriyel Enerji ve Gömülü Sistemler Projesi (2026)
+    </footer>
+</div>
+
+<script>
+    const initialStations = [
+        { id: 1, name: "Forklift #01 (2.5T)", status: "charging", statusText: "Şarj Oluyor", current: "48.2 A", temp: "34.1 °C", power: "2.31 kW" },
+        { id: 2, name: "Forklift #02 (2.5T)", status: "idle", statusText: "Dolu - Boşta Bekliyor", current: "1.4 A", temp: "29.5 °C", power: "0.07 kW" },
+        { id: 3, name: "AGV Taşıyıcı #03", status: "charging", statusText: "Şarj Oluyor", current: "36.0 A", temp: "38.4 °C", power: "1.72 kW" },
+        { id: 4, name: "Reach Truck #04", status: "charging", statusText: "Şarj Oluyor", current: "62.5 A", temp: "36.8 °C", power: "3.00 kW" }
+    ];
+
+    let stations = JSON.parse(JSON.stringify(initialStations));
+
+    function renderStations() {
+        const container = document.getElementById('stations-container');
+        container.innerHTML = '';
+        stations.forEach(st => {
+            container.innerHTML += `
+                <div class="station">
+                    <div class="station-top">
+                        <span class="st-name">${st.name}</span>
+                        <span class="st-status status-${st.status}">${st.statusText}</span>
+                    </div>
+                    <div class="metric-row"><span>Çekilen Akım:</span><strong>${st.current}</strong></div>
+                    <div class="metric-row"><span>Bölge Sıcaklığı:</span><strong>${st.temp}</strong></div>
+                    <div class="metric-row"><span>Anlık Güç:</span><strong>${st.power}</strong></div>
+                </div>
+            `;
+        });
+    }
+
+    function runOptimization() {
+        document.getElementById('tariff-label').innerHTML = "18:30 (OPTİMİZE EDİLDİ -> Gece Tarifesine Planlandı: 2.40 TL/kWh)";
+        document.getElementById('tariff-label').style.color = "#34d399";
+        
+        stations[0].status = "scheduled";
+        stations[0].statusText = "22:00'ye Ötelendi";
+        stations[0].current = "0.0 A";
+        stations[0].power = "0.00 kW";
+
+        stations[1].status = "scheduled";
+        stations[1].statusText = "Şebekeden Ayrıldı";
+        stations[1].current = "0.0 A";
+        stations[1].power = "0.00 kW";
+
+        stations[3].status = "scheduled";
+        stations[3].statusText = "22:00'ye Ötelendi";
+        stations[3].current = "0.0 A";
+        stations[3].power = "0.00 kW";
+
+        renderStations();
+    }
+
+    function simulateThermalFault() {
+        document.getElementById('alert-box').style.display = 'block';
+        stations[2].status = "cutoff";
+        stations[2].statusText = "FPGA KESME (HATA)";
+        stations[2].current = "0.0 A (Kesildi)";
+        stations[2].temp = "58.7 °C (KRİTİK)";
+        stations[2].power = "0.00 kW";
+        renderStations();
+    }
+
+    function resetDemo() {
+        document.getElementById('alert-box').style.display = 'none';
+        document.getElementById('tariff-label').innerHTML = "18:30 (PUANT SAAT - 5.90 TL/kWh)";
+        document.getElementById('tariff-label').style.color = "#fbbf24";
+        stations = JSON.parse(JSON.stringify(initialStations));
+        renderStations();
+    }
+
+    renderStations();
+</script>
+</body>
+</html>
