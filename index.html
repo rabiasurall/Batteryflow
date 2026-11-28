@@ -13,25 +13,26 @@
             --primary: #10b981;
             --warning: #f59e0b;
             --danger: #ef4444;
+            --accent: #38bdf8;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
         body { background: var(--bg); color: var(--text); line-height: 1.6; }
         .container { max-width: 1150px; margin: 0 auto; padding: 0 20px; }
         
-        header { padding: 25px 0; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+        header { padding: 25px 0; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
         .logo { font-size: 1.6rem; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
         .logo span { color: var(--text); }
         .badge { background: rgba(16, 185, 129, 0.15); color: var(--primary); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; border: 1px solid rgba(16, 185, 129, 0.3); }
 
-        .hero { padding: 60px 0 40px; text-align: center; }
-        .hero h1 { font-size: 2.5rem; margin-bottom: 16px; line-height: 1.2; }
-        .hero p { color: var(--muted); font-size: 1.1rem; max-width: 750px; margin: 0 auto 30px; }
+        .hero { padding: 55px 0 35px; text-align: center; }
+        .hero h1 { font-size: 2.4rem; margin-bottom: 16px; line-height: 1.2; }
+        .hero p { color: var(--muted); font-size: 1.1rem; max-width: 780px; margin: 0 auto 30px; }
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-top: 30px; }
         .stat-card { background: var(--card); padding: 22px; border-radius: 12px; border: 1px solid #334155; }
         .stat-card h3 { font-size: 2rem; color: var(--primary); margin-bottom: 5px; }
         .stat-card p { color: var(--muted); font-size: 0.9rem; }
 
-        .dashboard-section { margin: 50px 0; background: var(--card); border-radius: 16px; padding: 30px; border: 1px solid #334155; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+        .dashboard-section { margin: 45px 0; background: var(--card); border-radius: 16px; padding: 30px; border: 1px solid #334155; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
         .dash-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid #334155; }
         .dash-title h2 { font-size: 1.4rem; }
         .dash-title span { color: var(--muted); font-size: 0.9rem; }
@@ -59,12 +60,32 @@
         .metric-row { display: flex; justify-content: space-between; font-size: 0.9rem; margin: 6px 0; color: var(--muted); }
         .metric-row strong { color: var(--text); }
 
-        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; margin: 50px 0; }
+        .hw-section { margin: 45px 0; background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%); border-radius: 16px; padding: 30px; border: 1px solid #334155; }
+        .hw-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .hw-header h2 { font-size: 1.35rem; color: var(--accent); }
+        .hw-tag { background: rgba(56, 189, 248, 0.15); color: var(--accent); padding: 4px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; border: 1px solid rgba(56, 189, 248, 0.3); }
+        .hw-desc { color: var(--muted); font-size: 0.95rem; margin-bottom: 22px; }
+        .hw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+        .hw-card { background: rgba(15, 23, 42, 0.8); padding: 18px; border-radius: 10px; border: 1px solid #334155; text-align: center; }
+        .hw-card .val { font-size: 1.6rem; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+        .hw-card .lbl { font-size: 0.85rem; color: var(--accent); font-weight: 600; }
+        .hw-card .sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; margin: 45px 0; }
         .info-box { background: var(--card); padding: 28px; border-radius: 14px; border: 1px solid #334155; }
         .info-box h3 { margin-bottom: 14px; color: var(--primary); font-size: 1.25rem; }
         .info-box ul { padding-left: 20px; color: var(--muted); }
         .info-box li { margin-bottom: 10px; }
         .info-box li strong { color: var(--text); }
+
+        .roadmap-section { margin: 45px 0; }
+        .roadmap-section h2 { font-size: 1.45rem; margin-bottom: 20px; text-align: center; }
+        .roadmap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+        .step-card { background: var(--card); padding: 22px; border-radius: 12px; border: 1px solid #334155; position: relative; }
+        .step-week { display: inline-block; background: rgba(16, 185, 129, 0.15); color: var(--primary); font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; margin-bottom: 10px; }
+        .step-card h4 { font-size: 1.05rem; margin-bottom: 8px; color: var(--text); }
+        .step-card p { font-size: 0.88rem; color: var(--muted); }
+        .step-card.highlight { border-color: var(--primary); background: rgba(16, 185, 129, 0.05); }
 
         footer { text-align: center; padding: 30px 0; border-top: 1px solid #334155; color: var(--muted); font-size: 0.9rem; margin-top: 40px; }
     </style>
@@ -117,6 +138,38 @@
         <div class="stations-grid" id="stations-container"></div>
     </section>
 
+    <section class="hw-section">
+        <div class="hw-header">
+            <h2>Donanım Doğrulama: Vivado RTL Sentez Çıktıları</h2>
+            <span class="hw-tag">Modül: safety_cutoff • Sentez Doğrulandı</span>
+        </div>
+        <p class="hw-desc">
+            BatteryFlow güvenlik çekirdeği, yazılım veya işletim sistemi gecikmelerinden bağımsız çalışacak şekilde doğrudan VHDL/RTL seviyesinde sentezlenmiştir. Ultra düşük çip kaynağı kullanımı sayesinde tek bir FPGA üzerinde onlarca şarj istasyonu paralel ve deterministik olarak korunabilmektedir.
+        </p>
+        <div class="hw-grid">
+            <div class="hw-card">
+                <div class="val">18 / 20.800</div>
+                <div class="lbl">Slice LUTs (&lt; %1)</div>
+                <div class="sub">Yüksek Hızlı Karar Mantığı</div>
+            </div>
+            <div class="hw-card">
+                <div class="val">6 / 41.600</div>
+                <div class="lbl">Slice Registers (&lt; %1)</div>
+                <div class="sub">4 Clock Cycle Hata Doğrulama</div>
+            </div>
+            <div class="hw-card">
+                <div class="val">53 / 106</div>
+                <div class="lbl">Bonded IOB</div>
+                <div class="sub">Çok Kanallı Sensör &amp; Röle Arayüzü</div>
+            </div>
+            <div class="hw-card">
+                <div class="val">1 / 32</div>
+                <div class="lbl">BUFGCTRL</div>
+                <div class="sub">Deterministik Saat Senkronizasyonu</div>
+            </div>
+        </div>
+    </section>
+
     <section class="grid-2">
         <div class="info-box">
             <h3>Neden FPGA Tabanlı Uç Birim?</h3>
@@ -133,6 +186,32 @@
                 <li><strong>BMS Bağımsızlığı:</strong> Araçların kapalı devre batarya yönetim sistemlerine müdahale etmediği için üretici garantilerini bozmaz.</li>
                 <li><strong>Yerel Tarife Uyumu:</strong> Üç zamanlı sanayi elektrik tarifelerindeki puant saat maliyetlerini önlemeye yönelik algoritmalarla çalışır.</li>
             </ul>
+        </div>
+    </section>
+
+    <section class="roadmap-section">
+        <h2>1 Aylık MVP ve Saha Pilotu Yol Haritası</h2>
+        <div class="roadmap-grid">
+            <div class="step-card">
+                <span class="step-week">HAFTA 1</span>
+                <h4>Fabrika Maliyet Modellemesi</h4>
+                <p>50 forkliftlik ve 3 vardiyalı depo senaryosunda puant saat şarj yükünün elektrik faturasına etkisinin ve tasarruf haritasının çıkarılması.</p>
+            </div>
+            <div class="step-card">
+                <span class="step-week">HAFTA 2</span>
+                <h4>Masaüstü FPGA Prototipi</h4>
+                <p>Kelepçeli akım trafoları (CT), harici sıcaklık sensörleri ve RTL sentezli FPGA geliştirme kartının fiziksel devre entegrasyonu.</p>
+            </div>
+            <div class="step-card">
+                <span class="step-week">HAFTA 3</span>
+                <h4>Canlı Donanım Testleri</h4>
+                <p>Boşta bekleme tespiti, puant saat şarj öteleme ve 58°C termal eşik aşımında milisaniyeler içinde fiziksel röle kesme doğrulaması.</p>
+            </div>
+            <div class="step-card highlight">
+                <span class="step-week">HAFTA 4 • PİLOT HEDEFİ</span>
+                <h4>5 İstasyonluk Saha Pilotu</h4>
+                <p>Mevcut şarj altyapısına ve BMS sistemine dokunmadan, endüstriyel depodaki 5 forklift şarj noktasında 1 aylık canlı veri toplama süreci.</p>
+            </div>
         </div>
     </section>
 
